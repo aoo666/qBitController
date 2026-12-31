@@ -96,6 +96,7 @@ import dev.bartuzen.qbitcontroller.ui.components.TagChip
 import dev.bartuzen.qbitcontroller.utils.EventEffect
 import dev.bartuzen.qbitcontroller.utils.PersistentLaunchedEffect
 import dev.bartuzen.qbitcontroller.utils.PlatformFileSerializer
+import dev.bartuzen.qbitcontroller.utils.formatBytes
 import dev.bartuzen.qbitcontroller.utils.getDecimalSeparator
 import dev.bartuzen.qbitcontroller.utils.getErrorMessage
 import dev.bartuzen.qbitcontroller.utils.getString
@@ -140,10 +141,13 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_link_hint
 import qbitcontroller.composeapp.generated.resources.torrent_add_name
 import qbitcontroller.composeapp.generated.resources.torrent_add_prioritize_first_last_piece
 import qbitcontroller.composeapp.generated.resources.torrent_add_ratio_limit
+import qbitcontroller.composeapp.generated.resources.torrent_add_remaining_after
+import qbitcontroller.composeapp.generated.resources.torrent_add_reserved_space
 import qbitcontroller.composeapp.generated.resources.torrent_add_save_path
 import qbitcontroller.composeapp.generated.resources.torrent_add_seeding_time_limit
 import qbitcontroller.composeapp.generated.resources.torrent_add_sequential_download
 import qbitcontroller.composeapp.generated.resources.torrent_add_server
+import qbitcontroller.composeapp.generated.resources.torrent_add_short_by
 import qbitcontroller.composeapp.generated.resources.torrent_add_skip_hash_checking
 import qbitcontroller.composeapp.generated.resources.torrent_add_speed_limit_too_big
 import qbitcontroller.composeapp.generated.resources.torrent_add_start_torrent
@@ -156,7 +160,9 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_title
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode_auto
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode_manual
+import qbitcontroller.composeapp.generated.resources.torrent_add_total_size
 import qbitcontroller.composeapp.generated.resources.torrent_add_upload_speed_limit
+import qbitcontroller.composeapp.generated.resources.torrent_list_free_space
 import qbitcontroller.composeapp.generated.resources.torrent_no_categories
 import qbitcontroller.composeapp.generated.resources.torrent_no_tags
 
@@ -234,6 +240,11 @@ fun AddTorrentScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val serverData by viewModel.serverData.collectAsStateWithLifecycle()
+    val selectedFilesTotalSize by viewModel.selectedFilesTotalSize.collectAsStateWithLifecycle()
+
+    LaunchedEffect(torrentFiles) {
+        viewModel.updateSelectedFiles(torrentFiles)
+    }
 
     EventEffect(viewModel.eventFlow) { event ->
         when (event) {
@@ -929,6 +940,68 @@ fun AddTorrentScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                        },
+                        supportingText = run {
+                            val freeSpace = serverData?.freeSpace?.takeIf { it >= 0 }
+                            val reservedSpace = serverData?.reservedSpace?.takeIf { it > 0 }
+                            val totalSize = selectedFilesTotalSize
+                            if (freeSpace == null && totalSize == null) {
+                                null
+                            } else {
+                                {
+                                    val exceedsFreeSpace = freeSpace != null &&
+                                        (reservedSpace ?: 0) + (totalSize ?: 0) > freeSpace
+                                    val parts = mutableListOf<String>()
+                                    if (freeSpace != null) {
+                                        parts.add(
+                                            stringResource(
+                                                Res.string.torrent_list_free_space,
+                                                formatBytes(freeSpace),
+                                            ),
+                                        )
+                                    }
+                                    if (reservedSpace != null) {
+                                        parts.add(
+                                            stringResource(
+                                                Res.string.torrent_add_reserved_space,
+                                                formatBytes(reservedSpace),
+                                            ),
+                                        )
+                                    }
+                                    if (totalSize != null) {
+                                        parts.add(
+                                            stringResource(
+                                                Res.string.torrent_add_total_size,
+                                                formatBytes(totalSize),
+                                            ),
+                                        )
+                                    }
+                                    if (freeSpace != null && totalSize != null) {
+                                        val remaining = freeSpace - (reservedSpace ?: 0) - totalSize
+                                        parts.add(
+                                            if (remaining >= 0) {
+                                                stringResource(
+                                                    Res.string.torrent_add_remaining_after,
+                                                    formatBytes(remaining),
+                                                )
+                                            } else {
+                                                stringResource(
+                                                    Res.string.torrent_add_short_by,
+                                                    formatBytes(-remaining),
+                                                )
+                                            },
+                                        )
+                                    }
+                                    Text(
+                                        text = parts.joinToString(" · "),
+                                        color = if (exceedsFreeSpace) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
