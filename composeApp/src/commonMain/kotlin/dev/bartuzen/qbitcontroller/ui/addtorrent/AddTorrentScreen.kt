@@ -158,6 +158,7 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_managem
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode_auto
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode_manual
 import qbitcontroller.composeapp.generated.resources.torrent_add_upload_speed_limit
+import qbitcontroller.composeapp.generated.resources.torrent_list_free_space
 import qbitcontroller.composeapp.generated.resources.torrent_no_categories
 import qbitcontroller.composeapp.generated.resources.torrent_no_tags
 
