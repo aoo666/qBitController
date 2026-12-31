@@ -688,6 +688,9 @@
     <string name="settings_traffic_stats_in_list_complete">总计（会话）</string>
     <string name="settings_server_delete_confirm">确定要删除此服务器吗？</string>
     <string name="settings_remember_last_selected_server">记住上次选择的服务器</string>
+    <string name="settings_default_torrent_upload_speed_limit">新增种子的默认上传限速 (KiB/s)</string>
+    <string name="settings_default_torrent_upload_speed_limit_desc">新种子默认上传限速 %1$d KiB/s，添加时可修改</string>
+    <string name="settings_default_torrent_upload_speed_limit_disabled">新种子不设默认上传限速</string>
     <string name="torrent_list_action_force_start">强制开始</string>
     <string name="torrent_overview_piece_size">分片大小</string>
     <string name="torrent_overview_pieces_completed">已下载</string>

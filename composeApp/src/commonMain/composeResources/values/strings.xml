@@ -739,6 +739,9 @@
     </plurals>
 
     <string name="settings_remember_last_selected_server">Remember the last selected server</string>
+    <string name="settings_default_torrent_upload_speed_limit">Default torrent upload speed limit (KiB/s)</string>
+    <string name="settings_default_torrent_upload_speed_limit_desc">Newly added torrents start with an upload limit of %1$d KiB/s. It can be changed when adding a torrent.</string>
+    <string name="settings_default_torrent_upload_speed_limit_disabled">Newly added torrents have no default upload limit</string>
     <string name="settings_hide_server_urls">Hide server URLs in the sidebar</string>
     <string name="settings_hide_server_urls_desc">URLs will still be shown for servers without a name</string>
     <string name="settings_notification_check_interval">Notification check interval</string>
