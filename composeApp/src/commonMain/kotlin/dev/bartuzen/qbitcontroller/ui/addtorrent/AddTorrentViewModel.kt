@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dev.bartuzen.qbitcontroller.data.ServerManager
+import dev.bartuzen.qbitcontroller.data.SettingsManager
 import dev.bartuzen.qbitcontroller.data.repositories.AddTorrentRepository
 import dev.bartuzen.qbitcontroller.model.Category
 import dev.bartuzen.qbitcontroller.model.QBittorrentVersion
@@ -40,7 +41,11 @@ class AddTorrentViewModel(
     private val repository: AddTorrentRepository,
     private val serverManager: ServerManager,
     private val requestManager: RequestManager,
+    settingsManager: SettingsManager,
 ) : ViewModel() {
+    // KiB/s, 0 means no default limit.
+    val defaultUploadSpeedLimit = settingsManager.defaultTorrentUploadSpeedLimit.value
+
     private val eventChannel = Channel<Event>()
     val eventFlow = eventChannel.receiveAsFlow()
 

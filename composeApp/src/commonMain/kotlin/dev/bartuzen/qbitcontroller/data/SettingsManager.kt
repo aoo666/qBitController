@@ -31,6 +31,9 @@ open class SettingsManager(
     val hideServerUrls = preference(settings, "hideServerUrls", false)
     val rememberLastSelectedServer = preference(settings, "rememberLastSelectedServer", false)
 
+    // KiB/s, prefilled as the per-torrent upload limit when adding a torrent. 0 means no default limit.
+    val defaultTorrentUploadSpeedLimit = preference(settings, "defaultTorrentUploadSpeedLimit", 100_000)
+
     val defaultTorrentStatus = preference(settings, "defaultTorrentState", TorrentFilter.ALL)
     val areStatesCollapsed = preference(settings, "areStatesCollapsed", false)
     val areCategoriesCollapsed = preference(settings, "areCategoriesCollapsed", false)

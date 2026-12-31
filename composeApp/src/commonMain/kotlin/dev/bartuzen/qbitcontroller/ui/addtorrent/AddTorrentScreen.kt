@@ -207,7 +207,17 @@ fun AddTorrentScreen(
     var torrentName by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var ratioLimit by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var seedingTimeLimit by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
-    var uploadSpeedLimit by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
+    var uploadSpeedLimit by rememberSaveable(stateSaver = TextFieldValue.Saver) {
+        mutableStateOf(
+            TextFieldValue(
+                text = if (viewModel.defaultUploadSpeedLimit > 0) {
+                    viewModel.defaultUploadSpeedLimit.toString()
+                } else {
+                    ""
+                },
+            ),
+        )
+    }
     var downloadSpeedLimit by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue()) }
     var upSpeedLimitUnit by rememberSaveable { mutableIntStateOf(0) }
     var dlSpeedLimitUnit by rememberSaveable { mutableIntStateOf(0) }

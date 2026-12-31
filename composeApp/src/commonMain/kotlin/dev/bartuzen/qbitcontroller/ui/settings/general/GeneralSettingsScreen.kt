@@ -45,6 +45,9 @@ import qbitcontroller.composeapp.generated.resources.Res
 import qbitcontroller.composeapp.generated.resources.error_invalid_interval_optional
 import qbitcontroller.composeapp.generated.resources.settings_category_general
 import qbitcontroller.composeapp.generated.resources.settings_check_updates
+import qbitcontroller.composeapp.generated.resources.settings_default_torrent_upload_speed_limit
+import qbitcontroller.composeapp.generated.resources.settings_default_torrent_upload_speed_limit_desc
+import qbitcontroller.composeapp.generated.resources.settings_default_torrent_upload_speed_limit_disabled
 import qbitcontroller.composeapp.generated.resources.settings_disabled
 import qbitcontroller.composeapp.generated.resources.settings_enable_torrent_swipe_actions
 import qbitcontroller.composeapp.generated.resources.settings_hide_server_urls
@@ -57,6 +60,7 @@ import qbitcontroller.composeapp.generated.resources.settings_traffic_stats_in_l
 import qbitcontroller.composeapp.generated.resources.settings_traffic_stats_in_list_none
 import qbitcontroller.composeapp.generated.resources.settings_traffic_stats_in_list_session
 import qbitcontroller.composeapp.generated.resources.settings_traffic_stats_in_list_total
+import qbitcontroller.composeapp.generated.resources.torrent_add_speed_limit_too_big
 
 @Composable
 fun GeneralSettingsScreen(
@@ -101,6 +105,66 @@ fun GeneralSettingsScreen(
                     value = rememberLastSelectedServer,
                     onValueChange = { viewModel.rememberLastSelectedServer.value = it },
                     title = { Text(text = stringResource(Res.string.settings_remember_last_selected_server)) },
+                )
+            }
+
+            item {
+                val defaultUploadSpeedLimit by viewModel.defaultTorrentUploadSpeedLimit.flow.collectAsStateWithLifecycle()
+                var error by rememberSaveable { mutableStateOf(false) }
+                TextFieldPreference(
+                    value = defaultUploadSpeedLimit,
+                    onValueChange = { viewModel.defaultTorrentUploadSpeedLimit.value = it },
+                    textToValue = { text ->
+                        val number = text.toIntOrNull()
+                        when {
+                            text.isBlank() -> 0
+                            number != null && number in 0..2_000_000 -> number
+                            else -> {
+                                error = true
+                                null
+                            }
+                        }
+                    },
+                    valueToText = { if (it == 0) "" else it.toString() },
+                    title = { Text(text = stringResource(Res.string.settings_default_torrent_upload_speed_limit)) },
+                    summary = {
+                        Text(
+                            text = if (defaultUploadSpeedLimit == 0) {
+                                stringResource(Res.string.settings_default_torrent_upload_speed_limit_disabled)
+                            } else {
+                                stringResource(
+                                    Res.string.settings_default_torrent_upload_speed_limit_desc,
+                                    defaultUploadSpeedLimit,
+                                )
+                            },
+                        )
+                    },
+                    textField = { value, onValueChange, onOk ->
+                        OutlinedTextField(
+                            value = value,
+                            onValueChange = {
+                                if (it.text.all { it.isDigit() }) {
+                                    onValueChange(it)
+                                    if (it.text != value.text) {
+                                        error = false
+                                    }
+                                }
+                            },
+                            isError = error,
+                            supportingText = if (error) {
+                                { Text(stringResource(Res.string.torrent_add_speed_limit_too_big)) }
+                            } else {
+                                null
+                            },
+                            keyboardActions = KeyboardActions { onOk() },
+                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                            singleLine = true,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .animateContentSize(),
+                        )
+                    },
+                    onDialogStateChange = { error = false },
                 )
             }
 

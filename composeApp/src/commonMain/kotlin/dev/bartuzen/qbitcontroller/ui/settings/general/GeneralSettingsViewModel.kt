@@ -7,6 +7,7 @@ class GeneralSettingsViewModel(
     settingsManager: SettingsManager,
 ) : ViewModel() {
     var rememberLastSelectedServer = settingsManager.rememberLastSelectedServer
+    var defaultTorrentUploadSpeedLimit = settingsManager.defaultTorrentUploadSpeedLimit
     var hideServerUrls = settingsManager.hideServerUrls
     var notificationCheckInterval = settingsManager.notificationCheckInterval
     var areTorrentSwipeActionsEnabled = settingsManager.areTorrentSwipeActionsEnabled
