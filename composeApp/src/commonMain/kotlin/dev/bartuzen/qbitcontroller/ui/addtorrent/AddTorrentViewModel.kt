@@ -224,13 +224,21 @@ class AddTorrentViewModel(
                 }
             }
         }
+        val freeSpaceDeferred = async {
+            // Optional info, don't fail loading the screen if it can't be fetched.
+            when (val result = repository.getFreeSpace(serverId)) {
+                is RequestResult.Success -> result.data
+                is RequestResult.Error -> null
+            }
+        }
 
         try {
             val categories = categoriesDeferred.await()
             val tags = tagsDeferred.await()
             val defaultSavePath = defaultSavePathDeferred.await()
+            val freeSpace = freeSpaceDeferred.await()
 
-            setServerData(ServerData(categories, tags, defaultSavePath))
+            setServerData(ServerData(categories, tags, defaultSavePath, freeSpace))
         } catch (_: CancellationException) {
         }
     }
@@ -358,6 +366,7 @@ data class ServerData(
     val categoryList: List<Category>,
     val tagList: List<String>,
     val defaultSavePath: String,
+    val freeSpace: Long? = null,
 )
 
 private data class DirectoryInfo(

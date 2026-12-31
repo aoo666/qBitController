@@ -96,4 +96,15 @@ class AddTorrentRepository(
     suspend fun getDirectoryContent(serverId: Int, path: String) = requestManager.request(serverId) { service ->
         service.getDirectoryContent(path)
     }
+
+    suspend fun getFreeSpace(serverId: Int): RequestResult<Long> {
+        return when (
+            val result = requestManager.request(serverId) { service ->
+                service.getMainData()
+            }
+        ) {
+            is RequestResult.Success -> RequestResult.Success(result.data.serverState.freeSpace)
+            is RequestResult.Error -> result
+        }
+    }
 }

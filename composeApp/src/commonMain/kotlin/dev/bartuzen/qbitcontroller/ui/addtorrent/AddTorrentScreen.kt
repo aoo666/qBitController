@@ -96,6 +96,7 @@ import dev.bartuzen.qbitcontroller.ui.components.TagChip
 import dev.bartuzen.qbitcontroller.utils.EventEffect
 import dev.bartuzen.qbitcontroller.utils.PersistentLaunchedEffect
 import dev.bartuzen.qbitcontroller.utils.PlatformFileSerializer
+import dev.bartuzen.qbitcontroller.utils.formatBytes
 import dev.bartuzen.qbitcontroller.utils.getDecimalSeparator
 import dev.bartuzen.qbitcontroller.utils.getErrorMessage
 import dev.bartuzen.qbitcontroller.utils.getString
@@ -929,6 +930,16 @@ fun AddTorrentScreen(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
+                        },
+                        supportingText = serverData?.freeSpace?.takeIf { it >= 0 }?.let { freeSpace ->
+                            {
+                                Text(
+                                    text = stringResource(
+                                        Res.string.torrent_list_free_space,
+                                        formatBytes(freeSpace),
+                                    ),
+                                )
+                            }
                         },
                         modifier = Modifier
                             .fillMaxWidth()
