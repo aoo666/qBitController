@@ -133,6 +133,7 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_content_layout_
 import qbitcontroller.composeapp.generated.resources.torrent_add_default
 import qbitcontroller.composeapp.generated.resources.torrent_add_download_speed_limit
 import qbitcontroller.composeapp.generated.resources.torrent_add_error
+import qbitcontroller.composeapp.generated.resources.torrent_add_exceeds_free_space
 import qbitcontroller.composeapp.generated.resources.torrent_add_file_not_found
 import qbitcontroller.composeapp.generated.resources.torrent_add_files_selected
 import qbitcontroller.composeapp.generated.resources.torrent_add_invalid_file
@@ -157,6 +158,7 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_title
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode_auto
 import qbitcontroller.composeapp.generated.resources.torrent_add_torrent_management_mode_manual
+import qbitcontroller.composeapp.generated.resources.torrent_add_total_size
 import qbitcontroller.composeapp.generated.resources.torrent_add_upload_speed_limit
 import qbitcontroller.composeapp.generated.resources.torrent_list_free_space
 import qbitcontroller.composeapp.generated.resources.torrent_no_categories
@@ -236,6 +238,11 @@ fun AddTorrentScreen(
     val isLoading by viewModel.isLoading.collectAsStateWithLifecycle()
     val isRefreshing by viewModel.isRefreshing.collectAsStateWithLifecycle()
     val serverData by viewModel.serverData.collectAsStateWithLifecycle()
+    val selectedFilesTotalSize by viewModel.selectedFilesTotalSize.collectAsStateWithLifecycle()
+
+    LaunchedEffect(torrentFiles) {
+        viewModel.updateSelectedFiles(torrentFiles)
+    }
 
     EventEffect(viewModel.eventFlow) { event ->
         when (event) {
@@ -932,14 +939,47 @@ fun AddTorrentScreen(
                                 overflow = TextOverflow.Ellipsis,
                             )
                         },
-                        supportingText = serverData?.freeSpace?.takeIf { it >= 0 }?.let { freeSpace ->
-                            {
-                                Text(
-                                    text = stringResource(
-                                        Res.string.torrent_list_free_space,
-                                        formatBytes(freeSpace),
-                                    ),
-                                )
+                        supportingText = run {
+                            val freeSpace = serverData?.freeSpace?.takeIf { it >= 0 }
+                            val totalSize = selectedFilesTotalSize
+                            if (freeSpace == null && totalSize == null) {
+                                null
+                            } else {
+                                {
+                                    val exceedsFreeSpace = freeSpace != null &&
+                                        totalSize != null &&
+                                        totalSize > freeSpace
+                                    val parts = mutableListOf<String>()
+                                    if (freeSpace != null) {
+                                        parts.add(
+                                            stringResource(
+                                                Res.string.torrent_list_free_space,
+                                                formatBytes(freeSpace),
+                                            ),
+                                        )
+                                    }
+                                    if (totalSize != null) {
+                                        parts.add(
+                                            stringResource(
+                                                Res.string.torrent_add_total_size,
+                                                formatBytes(totalSize),
+                                            ),
+                                        )
+                                    }
+                                    if (exceedsFreeSpace) {
+                                        parts.add(
+                                            stringResource(Res.string.torrent_add_exceeds_free_space),
+                                        )
+                                    }
+                                    Text(
+                                        text = parts.joinToString(" · "),
+                                        color = if (exceedsFreeSpace) {
+                                            MaterialTheme.colorScheme.error
+                                        } else {
+                                            MaterialTheme.colorScheme.onSurfaceVariant
+                                        },
+                                    )
+                                }
                             }
                         },
                         modifier = Modifier

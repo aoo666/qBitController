@@ -11,6 +11,7 @@ import dev.bartuzen.qbitcontroller.model.QBittorrentVersion
 import dev.bartuzen.qbitcontroller.network.RequestManager
 import dev.bartuzen.qbitcontroller.network.RequestResult
 import dev.bartuzen.qbitcontroller.utils.getSerializableStateFlow
+import dev.bartuzen.qbitcontroller.utils.parseTorrentTotalSize
 import io.github.vinceglb.filekit.PlatformFile
 import io.github.vinceglb.filekit.name
 import io.github.vinceglb.filekit.readBytes
@@ -62,6 +63,12 @@ class AddTorrentViewModel(
 
     private val _isAdding = MutableStateFlow(false)
     val isAdding = _isAdding.asStateFlow()
+
+    // Total content size of the selected .torrent files, null when unknown.
+    private val _selectedFilesTotalSize = MutableStateFlow<Long?>(null)
+    val selectedFilesTotalSize = _selectedFilesTotalSize.asStateFlow()
+
+    private var totalSizeJob: Job? = null
 
     private val savePath = MutableStateFlow<String?>("")
 
@@ -348,6 +355,34 @@ class AddTorrentViewModel(
 
     fun setSavePath(path: String) {
         savePath.value = path
+    }
+
+    fun updateSelectedFiles(files: List<PlatformFile>) {
+        totalSizeJob?.cancel()
+        if (files.isEmpty()) {
+            _selectedFilesTotalSize.value = null
+            return
+        }
+        totalSizeJob = viewModelScope.launch {
+            var total = 0L
+            for (file in files) {
+                val size = try {
+                    parseTorrentTotalSize(file.readBytes())
+                } catch (e: Exception) {
+                    if (e is CancellationException) {
+                        throw e
+                    }
+                    null
+                }
+                if (size == null) {
+                    // Don't show a partial sum, it would understate the total.
+                    _selectedFilesTotalSize.value = null
+                    return@launch
+                }
+                total += size
+            }
+            _selectedFilesTotalSize.value = total
+        }
     }
 
     sealed class Event {

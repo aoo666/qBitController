@@ -535,6 +535,8 @@
     <string name="torrent_add_content_layout_subfolder">Create subfolder</string>
     <string name="torrent_add_content_layout_no_subfolder">Don\'t create subfolder</string>
     <string name="torrent_add_save_path">Save Path</string>
+    <string name="torrent_add_total_size">Total size: %1$s</string>
+    <string name="torrent_add_exceeds_free_space">exceeds free space</string>
     <string name="torrent_add_name">Torrent Name</string>
     <string name="torrent_add_ratio_limit">Ratio Limit</string>
     <string name="torrent_add_seeding_time_limit">Seeding Time Limit (Minutes)</string>
