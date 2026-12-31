@@ -84,7 +84,7 @@ private class BencodeParser(private val bytes: ByteArray) {
 
     private fun parseInteger(): Long {
         index++ // 'i'
-        val end = bytes.indexOf('e'.code.toByte(), index)
+        val end = indexOfByte('e'.code.toByte(), index)
         if (end == -1) {
             throw IllegalArgumentException("Unterminated integer")
         }
@@ -94,7 +94,7 @@ private class BencodeParser(private val bytes: ByteArray) {
     }
 
     private fun parseByteString(): ByteArray {
-        val colon = bytes.indexOf(':'.code.toByte(), index)
+        val colon = indexOfByte(':'.code.toByte(), index)
         if (colon == -1) {
             throw IllegalArgumentException("Invalid byte string")
         }
@@ -105,6 +105,15 @@ private class BencodeParser(private val bytes: ByteArray) {
         }
         index = start + length
         return bytes.copyOfRange(start, start + length)
+    }
+
+    private fun indexOfByte(byte: Byte, fromIndex: Int): Int {
+        for (i in fromIndex until bytes.size) {
+            if (bytes[i] == byte) {
+                return i
+            }
+        }
+        return -1
     }
 
     private companion object {
