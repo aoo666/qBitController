@@ -376,6 +376,7 @@
     <string name="torrent_add_content_layout_no_subfolder">不创建子文件夹</string>
     <string name="torrent_add_save_path">保存文件到</string>
     <string name="torrent_add_total_size">总大小：%1$s</string>
+    <string name="torrent_add_reserved_space">在下载预留：%1$s</string>
     <string name="torrent_add_remaining_after">加完剩：%1$s</string>
     <string name="torrent_add_short_by">还差：%1$s</string>
     <string name="torrent_add_name">种子重命名</string>

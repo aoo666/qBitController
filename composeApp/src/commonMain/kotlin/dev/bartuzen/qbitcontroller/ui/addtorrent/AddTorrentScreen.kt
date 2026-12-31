@@ -142,6 +142,7 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_name
 import qbitcontroller.composeapp.generated.resources.torrent_add_prioritize_first_last_piece
 import qbitcontroller.composeapp.generated.resources.torrent_add_ratio_limit
 import qbitcontroller.composeapp.generated.resources.torrent_add_remaining_after
+import qbitcontroller.composeapp.generated.resources.torrent_add_reserved_space
 import qbitcontroller.composeapp.generated.resources.torrent_add_save_path
 import qbitcontroller.composeapp.generated.resources.torrent_add_seeding_time_limit
 import qbitcontroller.composeapp.generated.resources.torrent_add_sequential_download
@@ -942,20 +943,28 @@ fun AddTorrentScreen(
                         },
                         supportingText = run {
                             val freeSpace = serverData?.freeSpace?.takeIf { it >= 0 }
+                            val reservedSpace = serverData?.reservedSpace?.takeIf { it > 0 }
                             val totalSize = selectedFilesTotalSize
                             if (freeSpace == null && totalSize == null) {
                                 null
                             } else {
                                 {
                                     val exceedsFreeSpace = freeSpace != null &&
-                                        totalSize != null &&
-                                        totalSize > freeSpace
+                                        (reservedSpace ?: 0) + (totalSize ?: 0) > freeSpace
                                     val parts = mutableListOf<String>()
                                     if (freeSpace != null) {
                                         parts.add(
                                             stringResource(
                                                 Res.string.torrent_list_free_space,
                                                 formatBytes(freeSpace),
+                                            ),
+                                        )
+                                    }
+                                    if (reservedSpace != null) {
+                                        parts.add(
+                                            stringResource(
+                                                Res.string.torrent_add_reserved_space,
+                                                formatBytes(reservedSpace),
                                             ),
                                         )
                                     }
@@ -968,7 +977,7 @@ fun AddTorrentScreen(
                                         )
                                     }
                                     if (freeSpace != null && totalSize != null) {
-                                        val remaining = freeSpace - totalSize
+                                        val remaining = freeSpace - (reservedSpace ?: 0) - totalSize
                                         parts.add(
                                             if (remaining >= 0) {
                                                 stringResource(

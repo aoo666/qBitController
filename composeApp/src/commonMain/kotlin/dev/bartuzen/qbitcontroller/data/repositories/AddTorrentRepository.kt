@@ -97,14 +97,32 @@ class AddTorrentRepository(
         service.getDirectoryContent(path)
     }
 
-    suspend fun getFreeSpace(serverId: Int): RequestResult<Long> {
+    suspend fun getSpaceInfo(serverId: Int): RequestResult<SpaceInfo> {
         return when (
             val result = requestManager.request(serverId) { service ->
                 service.getMainData()
             }
         ) {
-            is RequestResult.Success -> RequestResult.Success(result.data.serverState.freeSpace)
+            is RequestResult.Success -> {
+                // Bytes still to be downloaded by incomplete torrents. They are
+                // not yet deducted from the free space (unless preallocation is
+                // enabled in qBittorrent), so they count as reserved.
+                val reservedSpace = result.data.torrents.sumOf { torrent ->
+                    (torrent.size - torrent.completed).coerceAtLeast(0)
+                }
+                RequestResult.Success(
+                    SpaceInfo(
+                        freeSpace = result.data.serverState.freeSpace,
+                        reservedSpace = reservedSpace,
+                    ),
+                )
+            }
             is RequestResult.Error -> result
         }
     }
 }
+
+data class SpaceInfo(
+    val freeSpace: Long,
+    val reservedSpace: Long,
+)
