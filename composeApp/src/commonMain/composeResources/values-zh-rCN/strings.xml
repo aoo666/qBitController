@@ -376,7 +376,8 @@
     <string name="torrent_add_content_layout_no_subfolder">不创建子文件夹</string>
     <string name="torrent_add_save_path">保存文件到</string>
     <string name="torrent_add_total_size">总大小：%1$s</string>
-    <string name="torrent_add_exceeds_free_space">超过可用空间</string>
+    <string name="torrent_add_remaining_after">加完剩：%1$s</string>
+    <string name="torrent_add_short_by">还差：%1$s</string>
     <string name="torrent_add_name">种子重命名</string>
     <string name="torrent_add_ratio_limit">分享率</string>
     <string name="torrent_add_seeding_time_limit">做种时间限制（分钟）</string>

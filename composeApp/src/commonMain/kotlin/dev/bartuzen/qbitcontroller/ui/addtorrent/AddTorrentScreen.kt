@@ -133,7 +133,6 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_content_layout_
 import qbitcontroller.composeapp.generated.resources.torrent_add_default
 import qbitcontroller.composeapp.generated.resources.torrent_add_download_speed_limit
 import qbitcontroller.composeapp.generated.resources.torrent_add_error
-import qbitcontroller.composeapp.generated.resources.torrent_add_exceeds_free_space
 import qbitcontroller.composeapp.generated.resources.torrent_add_file_not_found
 import qbitcontroller.composeapp.generated.resources.torrent_add_files_selected
 import qbitcontroller.composeapp.generated.resources.torrent_add_invalid_file
@@ -142,10 +141,12 @@ import qbitcontroller.composeapp.generated.resources.torrent_add_link_hint
 import qbitcontroller.composeapp.generated.resources.torrent_add_name
 import qbitcontroller.composeapp.generated.resources.torrent_add_prioritize_first_last_piece
 import qbitcontroller.composeapp.generated.resources.torrent_add_ratio_limit
+import qbitcontroller.composeapp.generated.resources.torrent_add_remaining_after
 import qbitcontroller.composeapp.generated.resources.torrent_add_save_path
 import qbitcontroller.composeapp.generated.resources.torrent_add_seeding_time_limit
 import qbitcontroller.composeapp.generated.resources.torrent_add_sequential_download
 import qbitcontroller.composeapp.generated.resources.torrent_add_server
+import qbitcontroller.composeapp.generated.resources.torrent_add_short_by
 import qbitcontroller.composeapp.generated.resources.torrent_add_skip_hash_checking
 import qbitcontroller.composeapp.generated.resources.torrent_add_speed_limit_too_big
 import qbitcontroller.composeapp.generated.resources.torrent_add_start_torrent
@@ -966,9 +967,20 @@ fun AddTorrentScreen(
                                             ),
                                         )
                                     }
-                                    if (exceedsFreeSpace) {
+                                    if (freeSpace != null && totalSize != null) {
+                                        val remaining = freeSpace - totalSize
                                         parts.add(
-                                            stringResource(Res.string.torrent_add_exceeds_free_space),
+                                            if (remaining >= 0) {
+                                                stringResource(
+                                                    Res.string.torrent_add_remaining_after,
+                                                    formatBytes(remaining),
+                                                )
+                                            } else {
+                                                stringResource(
+                                                    Res.string.torrent_add_short_by,
+                                                    formatBytes(-remaining),
+                                                )
+                                            },
                                         )
                                     }
                                     Text(
